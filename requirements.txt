@@ -1,0 +1,14 @@
+pandas
+numpy
+scipy
+statsmodels
+scikit-learn
+lightgbm
+xgboost
+shap
+matplotlib
+seaborn
+plotly
+pyarrow
+psutil
+duckdb
