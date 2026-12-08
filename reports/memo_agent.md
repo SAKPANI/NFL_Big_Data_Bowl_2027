@@ -25,7 +25,7 @@ Football 30 % | Data Science 30 % | Écriture 20 % | Vis
 
 ## Décisions prises
 - `.gitignore` mis à jour pour ignorer données brutes et fichiers volumineux.
-- Environnement Python et `requirements.txt` à créer.
-- `reports/memo_agent.md` et `reports/journal.md` créés.
+- Environnement Python 3.12 (`.venv`) + Parquet prêts (`data/processed/`).
+- **Périmètre validé (STOP n°1)** : **Option A — WR** (freinage/relance au *cut* sur tracés Combine standardisés `CURL_ROUTE_RIGHT`, `COMEBACK_ROUTE_RIGHT`, `DAGGER_ROUTE_LEFT` → séparation en match `REG`).
 
 *Ce mémo sera relu à chaque session pour garder le cap.*
