@@ -50,22 +50,21 @@ def compute_attempt_kinematics(grp: pd.DataFrame, fenetre: int = 7, ordre: int =
     pre_hi = max(pre_lo + 1, i_cut)
     cut_lo = max(i_start, i_cut - 3)
     cut_hi = min(len(v), i_cut + 4)
-    post_lo = i_cut
-    post_hi = min(len(v), i_cut + 6)  # +0.5 s
 
     v_entry = float(np.max(v[pre_lo:pre_hi]))
-    v_min_cut = float(np.min(v[cut_lo:cut_hi]))
-    v_exit_05 = float(np.max(v[i_cut + 1 : post_hi])) if i_cut + 1 < post_hi else float(v[i_cut])
+    i_min = cut_lo + int(np.argmin(v[cut_lo:cut_hi]))
+    v_min_cut = float(v[i_min])
 
     decel_lo = max(i_start, i_cut - 8)
     decel_hi = min(len(v), i_cut + 2)
     peak_decel = float(-np.min(acc_tang[decel_lo:decel_hi]))  # positif = freinage fort
 
-    # Ré-accélération post-cut (pente de vitesse entre i_cut et +0.5s)
-    dt_post = max(0.1, (min(len(v) - 1, i_cut + 5) - i_cut) * dt)
-    v_at_cut = float(v[i_cut])
-    v_plus_05 = float(v[min(len(v) - 1, i_cut + 5)])
-    reaccel_05 = (v_plus_05 - v_min_cut) / dt_post
+    # Ré-accélération post-cut : calculée depuis la frame réelle du minimum de vitesse (i_min) jusqu'à +0,5 s
+    i_post = min(len(v) - 1, i_min + 5)
+    dt_post = (i_post - i_min) * dt
+    v_plus_05 = float(v[i_post])
+    reaccel_05 = (v_plus_05 - v_min_cut) / dt_post if dt_post > 0 else 0.0
+    v_exit_05 = float(np.max(v[i_min + 1 : min(len(v), i_min + 6)])) if i_min + 1 < len(v) else v_min_cut
 
     speed_retention = v_exit_05 / max(v_entry, 1e-3)
     cut_sharpness = float(omega[i_cut])

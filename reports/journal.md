@@ -41,3 +41,7 @@
 - Fait : Génération des 6 figures finales (palette Okabe-Ito, 300 DPI) dans `reports/figures/`, création de `notebooks/05_final_analysis.ipynb`, rédaction de `reports/writeup_v1.md` et exécution du Jury simulé v1 (`reports/jury_simule_v1.md`).
 - Chiffres clés : Note Jury simulé v1 = **8,15 / 10** (Football 8,0 | Data science 8,5 | Écriture 8,0 | Visualisation 8,0). 6 figures + 2 tableaux = 8 éléments (< 10).
 - À valider par le propriétaire (STOP n°2) : Validation du writeup, des 6 figures et du notebook avant de figer la version finale Kaggle.
+
+## 2026-12-08 Correction LOT 1 — Cinématique (`reaccel_05` et `v_exit_05`)
+- Fait : Correction de `compute_attempt_kinematics` dans `src/features/wr_cut_metrics.py` pour ancrer `reaccel_05` et `v_exit_05` sur la frame réelle du minimum de vitesse (`i_min`) plutôt que sur `i_cut`, avec garde `dt_post > 0` si `i_min` atteint la fin de trajectoire et suppression des variables inutilisées (`post_lo`, `v_at_cut`).
+- Prochaine étape : Attente de validation utilisateur pour passer au LOT 2 (Méthodologie).
