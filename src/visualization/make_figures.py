@@ -194,8 +194,10 @@ def main() -> None:
         ax.annotate("Puka Nacua", (pr["BEI"], pr["sep_adj_all"]), xytext=(pr["BEI"] + 0.05, pr["sep_adj_all"] + 0.015), fontsize=8.5)
 
     r_obs = hyp_df.loc[hyp_df["hyp"].str.startswith("H3a"), "r"].iloc[0]
+    lo_obs = hyp_df.loc[hyp_df["hyp"].str.startswith("H3a"), "ic95_lo"].iloc[0]
+    hi_obs = hyp_df.loc[hyp_df["hyp"].str.startswith("H3a"), "ic95_hi"].iloc[0]
     p_fdr = hyp_df.loc[hyp_df["hyp"].str.startswith("H3a"), "p_fdr"].iloc[0]
-    ax.text(0.03, 0.94, f"n = {len(df_main)} WR | r = {r_obs:+.3f} (IC 95 % [-0,21 ; +0,29])\np_FDR = {p_fdr:.3f}",
+    ax.text(0.03, 0.94, f"n = {len(df_main)} WR | r = {r_obs:+.3f} (IC 95 % [{lo_obs:+.2f} ; {hi_obs:+.2f}])\np_FDR = {p_fdr:.3f}",
             transform=ax.transAxes, va="top", bbox=dict(boxstyle="round,pad=0.35", facecolor="white", alpha=0.85))
     ax.set_xlabel("Break Efficiency Index — BEI (z-score freinage + relance Combine)")
     ax.set_ylabel("Séparation NFL ajustée au contexte (yards, REG)")
@@ -227,16 +229,15 @@ def main() -> None:
     plt.close(fig)
 
     # --- FIGURE 6 : Forest plot de robustesse et puissance statistique ---
-    fig, ax = plt.subplots(figsize=(9.5, 4.5))
-    rob_rows = [
-        ("H1 : Freinage -> Tracés cut (n=71)", -0.0014, -0.2437, 0.2281),
-        ("H2a : Relance -> Tracés cut (n=71)", -0.0546, -0.2722, 0.1833),
-        ("H3a : BEI -> Tous tracés (n=73)", 0.0372, -0.2143, 0.2856),
-        ("H4 : BEI -> Man coverage (n=68)", -0.1200, -0.3722, 0.1109),
-        ("Seuil >= 15 sep (n=78)", 0.009, np.nan, np.nan),
-        ("Seuil >= 50 sep (n=69)", 0.034, np.nan, np.nan),
-        ("Pondération IPW biais sélection (n=73)", summary["r_ipw"], np.nan, np.nan),
-    ]
+    fig, ax = plt.subplots(figsize=(9.5, 4.8))
+    rob_rows = []
+    for _, row in hyp_df.iterrows():
+        rob_rows.append((f"{row['hyp']} (n={int(row['n'])})", float(row["r"]), float(row["ic95_lo"]), float(row["ic95_hi"])))
+    rob_rows.extend([
+        ("Seuil >= 15 sep (n=78)", -0.023, np.nan, np.nan),
+        ("Seuil >= 50 sep (n=69)", 0.008, np.nan, np.nan),
+        (f"IPW enrichi (n={len(df_main)})", summary["r_ipw"], np.nan, np.nan),
+    ])
     yr = np.arange(len(rob_rows))
     for i, (lbl, r_v, lo_v, hi_v) in enumerate(rob_rows):
         ax.scatter([r_v], [i], color=COULEURS[0], s=55, zorder=4)

@@ -146,6 +146,7 @@ def build_phase3_datasets() -> None:
     # Agrégation par joueur (moyenne z-scorée par drill pour neutraliser les différences d'échelle entre exercices)
     feat_cols = ["v_entry", "v_min_cut", "v_exit_05", "peak_decel", "reaccel_05", "speed_retention", "cut_sharpness", "jerk_rms_cut"]
     by_drill_all = attempts_df.groupby(["nfl_id", "drill_name"])[feat_cols].mean().reset_index()
+    by_drill_all.to_parquet(proc_dir / "wr_combine_drill_metrics.parquet", index=False)
     for c in feat_cols:
         by_drill_all[f"{c}_z"] = by_drill_all.groupby("drill_name")[c].transform(
             lambda s: (s - s.mean()) / max(s.std(), 1e-6)
@@ -185,7 +186,7 @@ def build_phase3_datasets() -> None:
     pp_wr["sep_pred_ctx"] = X_ctx.to_numpy() @ beta
     pp_wr["sep_adj"] = pp_wr["sep"] - pp_wr["sep_pred_ctx"]
 
-    # Agrégation par WR (tous tracés, tracés de cut, et vs MAN_COVERAGE)
+    # Agrégation par WR (tous tracés, tracés de cut, GO, MAN_COVERAGE, ZONE_COVERAGE)
     def agg_target(df_sub: pd.DataFrame, suffix: str) -> pd.DataFrame:
         g = df_sub.groupby("nfl_id").agg(
             **{
@@ -200,7 +201,9 @@ def build_phase3_datasets() -> None:
 
     t_all = agg_target(pp_wr, "all")
     t_cut = agg_target(pp_wr[pp_wr["route_ran"].isin(CUT_NFL_ROUTES)], "cut")
+    t_go = agg_target(pp_wr[pp_wr["route_ran"] == "GO"], "go")
     t_man = agg_target(pp_wr[pp_wr["cov_clean"] == "MAN_COVERAGE"], "man")
+    t_zone = agg_target(pp_wr[pp_wr["cov_clean"] == "ZONE_COVERAGE"], "zone")
 
     # Fusion finale WR (Combine classique + Draft + Cinématique + Cibles NFL)
     cr_df = pd.read_csv(data_dir / "combine_results.csv")
@@ -215,7 +218,9 @@ def build_phase3_datasets() -> None:
         wr_base.merge(wr_combine_kin, on="nfl_id", how="left", validate="1:1")
         .merge(t_all, on="nfl_id", how="left", validate="1:1")
         .merge(t_cut, on="nfl_id", how="left", validate="1:1")
+        .merge(t_go, on="nfl_id", how="left", validate="1:1")
         .merge(t_man, on="nfl_id", how="left", validate="1:1")
+        .merge(t_zone, on="nfl_id", how="left", validate="1:1")
     )
     wr_master.to_parquet(proc_dir / "wr_master.parquet", index=False)
     print(f"\nDataset maître WR sauvegardé : {wr_master.shape} | avec sep_adj_all non nul : {wr_master['sep_adj_all'].notna().sum()}")
