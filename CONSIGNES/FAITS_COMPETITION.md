@@ -80,7 +80,7 @@
 
 ---
 
-## Sources
+## Sourcs
 - AWS for M&E Blog, « NFL and AWS Big Data Bowl will bridge the gap from college to the pros » (11 nov. 2026) : https://aws.amazon.com/blogs/media/nfl-and-aws-big-data-bowl-will-bridge-the-gap-from-college-to-the-pros/
 - NFL.com, « Big Data Bowl returns, powered by AWS » : https://www.nfl.com/news/big-data-bowl-returns-powered-by-aws
 - NFL Football Operations, page Big Data Bowl : https://operations.nfl.com/gameday/analytics/big-data-bowl
