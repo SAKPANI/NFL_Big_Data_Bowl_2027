@@ -1,297 +1,98 @@
 # 🏈 NFL Big Data Bowl 2027
 
-> **Data Science · Machine Learning · Sports Analytics · Player Tracking**
+> **Data Science · Sports Analytics · 10 Hz Player Tracking · NFL Scouting Combine**
 
-Projet personnel réalisé dans le cadre du **NFL Big Data Bowl 2027**, une compétition de data science visant à découvrir des relations non évidentes entre les données de suivi des joueurs et la performance en match de saison régulière NFL.
-
----
-
-## 🎯 Objectif du projet
-
-L'objectif de ce projet est d'explorer et d'analyser les données de la compétition afin d'identifier des **patterns, relations et facteurs mesurables** permettant de mieux comprendre la performance des joueurs et les situations de jeu.
-
-Le projet suivra une démarche complète de Data Science :
-
-**Données → Exploration → Nettoyage → Analyse → Feature Engineering → Modélisation / Analyse statistique → Évaluation → Visualisation → Conclusions**
-
-> ⚠️ Les hypothèses et conclusions seront ajoutées progressivement au fur et à mesure de l'analyse des données.
+Projet réalisé dans le cadre du **NFL Big Data Bowl 2027** (Kaggle), visant à relier les mouvements des prospects mesurés par les capteurs **10 Hz** du *NFL Scouting Combine* (classes de Draft 2023–2025) à leur performance en match de saison régulière NFL (`REG`).
 
 ---
 
-## 📊 Dataset
+## 🎯 Périmètre & Question centrale
 
-Le dataset fourni par la compétition contient notamment des informations issues de :
+**Le freinage au Combine (10 Hz) prédit-il la séparation des receveurs (`WR`) en NFL ?**
 
-* 📍 **Player Tracking**
-* 🏃 **Mouvements et déplacements des joueurs**
-* ⚡ **Métriques physiques**
-* 🏈 **Performances en match**
-* 📅 **Données provenant de plusieurs saisons**
-* 📈 **Résultats et métriques de performance**
-
-Le dataset comprend les données de **510 prospects** ainsi que différentes mesures permettant d'étudier leurs caractéristiques physiques et leurs performances.
-
-Les données originales ne sont pas versionnées dans ce repository.
-
----
-
-## 🔬 Méthodologie
-
-### 1. Compréhension des données
-
-* Identification des différents fichiers
-* Analyse du dictionnaire des variables
-* Compréhension des relations entre les tables
-* Identification des clés et identifiants
-* Analyse des types de données
-* Vérification de la qualité des données
-
-### 2. Exploratory Data Analysis — EDA
-
-Analyse approfondie des données :
-
-* Statistiques descriptives
-* Valeurs manquantes
-* Doublons
-* Distributions
-* Outliers
-* Corrélations
-* Analyse par joueur
-* Analyse par position
-* Analyse par saison
-* Analyse des performances
-
-### 3. Feature Engineering
-
-Création de variables pertinentes à partir des données brutes.
-
-Exemples possibles :
-
-* métriques de vitesse
-* accélération / décélération
-* distance parcourue
-* changements de direction
-* métriques relatives à la morphologie
-* indicateurs de performance
-* agrégations temporelles
-* statistiques par joueur
-
-Les features finales seront définies après compréhension complète du dataset.
-
-### 4. Analyse / Modélisation
-
-Selon les résultats de l'EDA et l'objectif retenu, plusieurs approches pourront être étudiées :
-
-* Analyse statistique
-* Régression
-* Classification
-* Clustering
-* Analyse temporelle
-* Machine Learning
-* Comparaison de plusieurs modèles
-
-Le choix du modèle sera justifié par rapport à la problématique et aux caractéristiques des données.
-
-### 5. Évaluation
-
-Les performances seront évaluées avec des métriques adaptées au problème étudié.
-
-Selon le cas :
-
-* MAE
-* RMSE
-* R²
-* Accuracy
-* Precision
-* Recall
-* F1-score
-* ROC-AUC
-* Cross-validation
-
-L'objectif n'est pas uniquement d'obtenir un score élevé, mais de produire une analyse **robuste, interprétable et pertinente pour le contexte sportif**.
+- **Population :** 510 prospects au Combine → **107 WR** → **83** présents en saison régulière (`REG`) → **73 WR** avec ≥ 30 mesures valides de `separation_at_pass_forward`.
+- **Métrique proposée :** **Break Efficiency Index (`BEI`)**, moyenne standardisée de la décélération maximale autour du *cut* (`peak_decel`) et de la ré-accélération post-minimum sur 0,5 s (`reaccel_05`), lissées par filtre de **Savitzky-Golay** (`window=7, poly=2`) sur trois tracés standardisés (`CURL_ROUTE_RIGHT`, `COMEBACK_ROUTE_RIGHT`, `DAGGER_ROUTE_LEFT`).
+- **Cible NFL :** `sep_adj` — résidu de `separation_at_pass_forward` ajusté au contexte (`route_ran`, `team_coverage_man_zone`, `cushion`) avec **retrait empirique de Bayes (*Empirical Bayes shrinkage*, `k = 20`)**.
 
 ---
 
 ## 📁 Structure du repository
 
 ```text
-NFL-Big-Data-Bowl-2027/
-│
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── external/
+NFL_Big_Data_Bowl_2027/
 │
 ├── notebooks/
-│   ├── 01_data_understanding.ipynb
-│   ├── 02_eda.ipynb
-│   ├── 03_feature_engineering.ipynb
-│   ├── 04_modeling.ipynb
-│   └── 05_final_analysis.ipynb
+│   └── nfl_big_data_bowl_2027_complete.ipynb   # Notebook unique complet & autonome (anglais, prêt Kaggle)
 │
-├── src/
-│   ├── data/
-│   ├── features/
-│   ├── models/
-│   └── visualization/
+├── outputs/                                    # 7 figures finales (300 DPI, palette Okabe-Ito)
+│   ├── fig0_bei_pipeline.png
+│   ├── fig1_survivorship_bias.png
+│   ├── fig2_cut_trajectories.png
+│   ├── fig3_drill_reliability.png
+│   ├── fig4_bei_vs_separation.png
+│   ├── fig5_model_comparison.png
+│   └── fig6_robustness_power.png
 │
 ├── reports/
-│   └── figures/
+│   ├── writeup_nfl_2027.md                     # Writeup officiel Kaggle en anglais (1 745 mots, 9 visuels)
+│   ├── writeup_v1.md                           # Version de travail en français
+│   └── journal.md                              # Journal de bord méthodologique
 │
-├── submissions/
-│
-├── README.md
+├── consiges/                                   # Documents de cadrage et méthodologie
 ├── requirements.txt
-└── .gitignore
+├── .gitignore                                  # Bloque nfl-big-data-bowl-2027/, data/, *.parquet, *.csv, .venv/
+└── README.md
 ```
 
 ---
 
-## 🧪 Organisation des notebooks
+## 🧪 Livrables principaux
 
-| Notebook                       | Objectif                                 |
-| ------------------------------ | ---------------------------------------- |
-| `01_data_understanding.ipynb`  | Comprendre les fichiers et les variables |
-| `02_eda.ipynb`                 | Explorer et visualiser les données       |
-| `03_feature_engineering.ipynb` | Construire les variables utiles          |
-| `04_modeling.ipynb`            | Tester et évaluer les modèles            |
-| `05_final_analysis.ipynb`      | Analyse finale et résultats              |
-
-Les notebooks seront conçus de manière progressive afin de conserver une **traçabilité complète du raisonnement**.
+| Fichier | Rôle |
+|---|---|
+| [nfl_big_data_bowl_2027_complete.ipynb](notebooks/nfl_big_data_bowl_2027_complete.ipynb) | Notebook unique exécutable de bout en bout (local & Kaggle via `DATA_DIR`), de l'inventaire des 9 CSV bruts jusqu'aux 7 figures finales. |
+| [writeup_nfl_2027.md](reports/writeup_nfl_2027.md) | Rapport final en anglais (**1 745 mots** ≤ 2 000, **7 figures + 2 tableaux = 9 visuels** < 10). |
 
 ---
 
-## 🛠️ Technologies utilisées
+## 🛠️ Technologies & Rigueur méthodologique
 
-* **Python**
-* **Pandas**
-* **NumPy**
-* **Matplotlib**
-* **Seaborn**
-* **Scikit-learn**
-* **Jupyter Notebook**
-* **Git / GitHub**
-
-D'autres bibliothèques pourront être ajoutées selon les besoins du projet.
+- **Langage & Outils :** Python 3.12, DuckDB (requêtes économes en mémoire < 8 Go RAM), Pandas, NumPy, SciPy (`savgol_filter`), Statsmodels (`multipletests` FDR), Scikit-learn (`GroupKFold`, `RidgeCV`, `HistGradientBoostingRegressor`, `LogisticRegression`), Matplotlib (palette Okabe-Ito).
+- **Zéro fuite de données :** standardisation z-score du `BEI` apprise **strictement *in-fold*** dans chaque pli de validation croisée groupée par joueur (`5 × 10 GroupKFold`).
+- **Correction des comparaisons multiples :** Benjamini-Hochberg (`fdr_bh`, `α = 0,05`) sur les 9 tests pré-enregistrés (`H1–H4`).
+- **Biais de sélection :** pondération inverse de probabilité d'inclusion (**IPW enrichi** incluant `draft_year`, statut `UDFA` et `draft_round`).
 
 ---
 
-## 📈 Visualisations
+## 📌 Résultats clés
 
-Les visualisations auront pour objectif de faciliter l'interprétation des données et de mettre en évidence les relations importantes.
-
-Exemples :
-
-* distributions
-* boxplots
-* scatter plots
-* heatmaps
-* évolution temporelle
-* comparaison entre groupes
-* visualisation des trajectoires
-* importance des variables
-
-Les figures finales seront regroupées dans :
-
-```text
-reports/figures/
-```
-
----
-
-## 🧠 Principes du projet
-
-Ce projet suit plusieurs principes :
-
-### Reproductibilité
-
-Les étapes de traitement et d'analyse doivent pouvoir être reproduites à partir du code fourni.
-
-### Rigueur statistique
-
-Les conclusions seront basées sur des analyses quantitatives et non sur de simples observations graphiques.
-
-### Validation
-
-Les modèles seront évalués avec des méthodes adaptées afin de limiter les risques de surapprentissage.
-
-### Interprétabilité
-
-Lorsque cela est pertinent, l'analyse cherchera à expliquer **pourquoi** certaines variables ou certains comportements sont associés aux performances observées.
-
-### Pas de data leakage
-
-Une attention particulière sera portée aux risques de fuite d'information entre les données d'entraînement et de validation.
+1. **Fiabilité intra-exercice vs inter-exercices :** la cinématique 10 Hz est reproductible sur un *même* exercice répété (`FORTY_YARD_DASH` `v_max` : `r = 0,898` ; `COMEBACK_ROUTE_RIGHT` `peak_decel` : `r = 0,820`, `n = 12`), mais s'effondre entre tracés différents (`peak_decel` : `r = 0,000` ; `reaccel_05` : `r = 0,014`).
+2. **Lien Combine → NFL (résultat nul rigoureux) :** aucune des 9 hypothèses `H1–H4` n'est significative après correction FDR (`H3a` : `r = +0,021`, IC 95 % `[-0,277, +0,284]`, `p_FDR = 0,969`).
+3. **Comparaison au Combine classique :** en validation croisée groupée par joueur (`n = 73`), le modèle classique (`taille`, `poids`, `forty`, `ten_yd_split` avec Ridge) atteint **`R² = +0,147 ± 0,253`** (`MAE = 0,138 yd`), tandis que l'ajout du `BEI` *in-fold* n'apporte aucun gain (`R² = +0,084`, `MAE = 0,143 yd`).
+4. **Robustesse & Puissance :** résultat inchangé après correction IPW (`r_ipw = -0,036`) et à tous les seuils de volume ; puissance statistique de 80 % (transformation de Fisher) pour détecter `|r| ≥ 0,323`.
+5. **Recommandation NFL :** ne pas évaluer le freinage d'un WR sur une répétition isolée au Combine ; exiger **2 à 3 répétitions** d'un même tracé standardisé, et utiliser les capteurs 10 Hz à l'entraînement pour suivre la régularité mécanique intra-joueur.
 
 ---
 
 ## 🚧 État du projet
 
-**Statut : 🟡 En cours**
+**Statut : ✅ Prêt pour soumission Kaggle**
 
-* [x] Création du repository
-* [x] Téléchargement des données
-* [ ] Compréhension complète du dataset
-* [ ] Data cleaning
-* [ ] EDA
-* [ ] Feature engineering
-* [ ] Analyse des relations
-* [ ] Modélisation
-* [ ] Validation
-* [ ] Analyse finale
-* [ ] Visualisations finales
-* [ ] Submission
-* [ ] Write-up final
-
----
-
-## 📌 Résultats
-
-Cette section sera complétée après l'analyse.
-
-Les résultats finaux présenteront notamment :
-
-* les principales découvertes ;
-* les variables les plus importantes ;
-* les relations identifiées ;
-* les performances des modèles éventuels ;
-* les limites de l'approche ;
-* les conclusions principales.
-
----
-
-## 🏆 Competition
-
-**NFL Big Data Bowl 2027**
-
-La compétition se déroule sur Kaggle et la soumission finale est prévue avant le **6 janvier 2027 à 23h59 GMT**.
+- [x] Compréhension des données, nettoyage & EDA ciblée (`WR`)
+- [x] Feature engineering (`BEI`) & cible NFL (`sep_adj` + *shrinkage* `k=20`)
+- [x] Modélisation sans fuite (`GroupKFold`), tests FDR, IPW & puissance
+- [x] Regroupement en notebook unique autonome en anglais (`nfl_big_data_bowl_2027_complete.ipynb`)
+- [x] 7 figures finales (`outputs/fig0..fig6`) & Writeup officiel (`reports/writeup_nfl_2027.md`, 1 745 mots)
+- [ ] Dépôt final sur Kaggle (avant le **6 janvier 2027 à 23h59 UTC**)
 
 ---
 
 ## 👤 Auteur
 
-**SAKPANI Paguiyedou**
-
-Étudiant en **Intelligence Artificielle & Big Data**
-
-**Data Scientist & AI Engineer en devenir**
-
-GitHub : `SAKPANI`
+**SAKPANI Paguiyedou** — Étudiant en **Intelligence Artificielle & Big Data** (GitHub : `SAKPANI`)
 
 ---
 
 ## ⚠️ Données
 
-Les données de la compétition sont soumises aux conditions et règles de la compétition.
-
-Elles ne sont pas directement versionnées dans ce repository.
-
-Le fichier `.gitignore` est configuré afin d'éviter leur ajout accidentel dans Git.
-
----
-
-## 📄 Licence
-
-Ce repository est destiné au travail et à l'analyse dans le cadre de la compétition **NFL Big Data Bowl 2027**.
-
-Les droits relatifs aux données appartiennent à leurs détenteurs respectifs et sont soumis aux conditions de la compétition.
+Les données de la compétition appartiennent à la NFL / Kaggle et ne sont pas versionnées dans ce repository (`.gitignore` configuré).
