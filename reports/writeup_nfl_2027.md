@@ -8,7 +8,7 @@ Wide receiver (`WR`) separation in the NFL is rarely won in a straight line; it 
 
 Using **10 Hz NFL Scouting Combine sensor data** (2023–2025 draft classes) and **regular-season NFL tracking/play-level performance** (`player_play.csv`), we introduce the **Break Efficiency Index (`BEI`)**, a kinematic metric quantifying peak deceleration and `0.5 s` post-break re-acceleration across three standardized Combine break routes (`CURL_ROUTE_RIGHT`, `COMEBACK_ROUTE_RIGHT`, `DAGGER_ROUTE_LEFT`). We test whether `BEI` predicts context-adjusted regular-season separation (`separation_at_pass_forward`, `n = 73` WRs) under a strictly leak-free validation framework.
 
-**Key Finding:** While 10 Hz braking kinematics are reliable within a repeated drill (`peak_decel` `r = 0.82` on `COMEBACK_ROUTE_RIGHT`), consistency collapses across different routes (`peak_decel` `r = 0.000`). Consequently, **`BEI` does not predict regular-season NFL separation** (`r = +0.021`, 95% CI `[-0.28, +0.28]`, `p_FDR = 0.968`), whereas a classic Combine baseline (`height`, `weight`, `forty`, `ten_yd_split`) achieves `R² = +0.147` in player-grouped cross-validation. For NFL front offices, this rigorous null result prevents scouting departments from chasing single-rep drill noise and provides a concrete protocol fix.
+**Key Finding:** While 10 Hz braking kinematics are reliable within a repeated drill (`peak_decel` `r = 0.82` on `COMEBACK_ROUTE_RIGHT`), consistency collapses across different routes (`peak_decel` `r = 0.000`). Consequently, **`BEI` does not predict regular-season NFL separation** (`r = +0.021`, 95% CI `[-0.28, +0.28]`, `p_FDR = 0.969`), whereas a classic Combine baseline (`height`, `weight`, `forty`, `ten_yd_split`) achieves `R² = +0.147` in player-grouped cross-validation. For NFL front offices, this rigorous null result prevents scouting departments from chasing single-rep drill noise and provides a concrete protocol fix.
 
 ---
 
@@ -34,7 +34,7 @@ For each trial, we detect active movement onset (`v > 1.5 yd/s`), locate the bre
 
 ### Context-Adjusted NFL Target with Empirical Bayes Shrinkage (`k = 20`)
 Raw NFL separation varies heavily by route type (`HITCH` `3.07 yd` vs. `GO` `2.60 yd`), coverage scheme (`MAN_COVERAGE` vs. `ZONE_COVERAGE`), and pre-snap `cushion`. We compute play-level OLS residuals of `separation_at_pass_forward` adjusted for `(route_ran, team_coverage_man_zone, cushion)` across all `REG` snaps, then aggregate per WR using **Empirical Bayes shrinkage (`k = 20`)**:
-$$\text{sep\_adj}_i = \frac{n_i \cdot \bar{r}_i + 20 \cdot \mu}{n_i + 20}$$
+$$\text{sep-adj}_i = \frac{n_i \cdot \bar{r}_i + 20 \cdot \mu}{n_i + 20}$$
 which pulls low-volume receivers toward the league-wide WR residual mean $\mu$.
 
 ### Leak-Free Validation & Selection-Bias Adjustment
@@ -54,24 +54,24 @@ Within a single repeated drill, 10 Hz sensors are highly reliable: `FORTY_YARD_D
 *Figure 3 — Takeaway: Braking mechanics are repeatable within the same drill (`r ≥ 0.63`) but do not generalize across different route drills (`r = 0.00`).*
 
 ### Finding 2: Combine `BEI` Does Not Predict Regular-Season NFL Separation
-None of the 9 pre-registered tests survive multiple-testing correction (*Table 1*). Across all `REG` routes (`H3a`), `BEI` correlates at `r = +0.021` (95% CI `[-0.277, +0.284]`, `p_FDR = 0.968`); controlling for classic Combine measurables (`H3b`) yields `r_partial = +0.050` (`[-0.239, +0.288]`, `p_FDR = 0.968`). Crucially, `H4` confirms no separation advantage on break routes (`r = -0.043`) or against `MAN_COVERAGE` (`r = -0.134`) compared to `GO` routes (`r = -0.114`) or `ZONE_COVERAGE` (`r = +0.022`).
+None of the 9 pre-registered tests survive multiple-testing correction (*Table 1*). Across all `REG` routes (`H3a`), `BEI` correlates at `r = +0.021` (95% CI `[-0.277, +0.284]`, `p_FDR = 0.969`); controlling for classic Combine measurables (`H3b`) yields `r_partial = +0.050` (`[-0.239, +0.288]`, `p_FDR = 0.969`). Crucially, `H4` confirms no separation advantage on break routes (`r = -0.043`) or against `MAN_COVERAGE` (`r = -0.134`) compared to `GO` routes (`r = -0.114`) or `ZONE_COVERAGE` (`r = +0.022`).
 
 **Table 1 — Pre-Registered Hypothesis Tests (`H1–H4`, Benjamini-Hochberg FDR)**
 
 | Hypothesis | n | r | 95% Bootstrap CI | Raw p | FDR p |
 |---|---:|---:|---|---:|---:|
 | H1: `peak_decel_z` → `sep_adj_cut` | 71 | -0.001 | [-0.244, +0.228] | 0.990 | 0.990 |
-| H2a: `reaccel_05_z` → `sep_adj_cut` | 71 | -0.067 | [-0.326, +0.174] | 0.578 | 0.968 |
-| H2b: `speed_retention_z` → `sep_adj_cut` | 71 | -0.085 | [-0.284, +0.159] | 0.479 | 0.968 |
-| H3a: `BEI` → `sep_adj_all` | 73 | +0.021 | [-0.277, +0.284] | 0.860 | 0.968 |
-| H3b: `BEI` → `sep_adj_all` \| Classic | 73 | +0.050 | [-0.239, +0.288] | 0.673 | 0.968 |
-| H4a: `BEI` → `sep_adj_cut` | 71 | -0.043 | [-0.308, +0.195] | 0.722 | 0.968 |
-| H4b: `BEI` → `sep_adj_go` | 67 | -0.114 | [-0.438, +0.199] | 0.357 | 0.968 |
-| H4c: `BEI` → `sep_adj_man` | 68 | -0.134 | [-0.370, +0.094] | 0.277 | 0.968 |
-| H4d: `BEI` → `sep_adj_zone` | 77 | +0.022 | [-0.250, +0.259] | 0.851 | 0.968 |
+| H2a: `reaccel_05_z` → `sep_adj_cut` | 71 | -0.067 | [-0.326, +0.175] | 0.577 | 0.969 |
+| H2b: `speed_retention_z` → `sep_adj_cut` | 71 | -0.085 | [-0.284, +0.159] | 0.479 | 0.969 |
+| H3a: `BEI` → `sep_adj_all` | 73 | +0.021 | [-0.277, +0.284] | 0.861 | 0.969 |
+| H3b: `BEI` → `sep_adj_all` \| Classic | 73 | +0.050 | [-0.239, +0.288] | 0.673 | 0.969 |
+| H4a: `BEI` → `sep_adj_cut` | 71 | -0.043 | [-0.308, +0.195] | 0.722 | 0.969 |
+| H4b: `BEI` → `sep_adj_go` | 67 | -0.114 | [-0.439, +0.198] | 0.357 | 0.969 |
+| H4c: `BEI` → `sep_adj_man` | 68 | -0.134 | [-0.371, +0.094] | 0.277 | 0.969 |
+| H4d: `BEI` → `sep_adj_zone` | 77 | +0.022 | [-0.251, +0.259] | 0.852 | 0.969 |
 
 ![Combine BEI vs. Context-Adjusted NFL Separation](../outputs/fig4_bei_vs_separation.png)
-*Figure 4 — Takeaway: Across 73 NFL WRs, higher Combine `BEI` shows no linear relationship with context-adjusted regular-season separation (`r = +0.021`, `p_FDR = 0.968`).*
+*Figure 4 — Takeaway: Across 73 NFL WRs, higher Combine `BEI` shows no linear relationship with context-adjusted regular-season separation (`r = +0.021`, `p_FDR = 0.969`).*
 
 ### Finding 3: Classic Combine Outperforms In-Fold `BEI` in Cross-Validation
 In leak-free `5×10` player-grouped CV (*Table 2*), the **Classic Combine (Ridge)** baseline (`height`, `weight`, `forty`, `ten_yd_split`) explains meaningful out-of-sample variance (`R² = +0.147 ± 0.253`, `MAE = 0.138 ± 0.024 yd`) over the naive mean (`R² = -0.102`). Adding in-fold `BEI` degrades generalization (`R² = +0.084 ± 0.234`, `MAE = 0.143 yd`), as do full kinematics (`R² = +0.071`) and non-linear `HistGradientBoosting` (`R² = +0.079`).
